@@ -94,7 +94,7 @@
     qsa("#mainNav a").forEach(link => {
       const href = link.getAttribute("href") || "";
       if (link.classList.contains("nav-cta")) link.textContent = labels.appuntamento || "Richiedi un appuntamento";
-      else if (href.startsWith("index")) link.textContent = labels.home || "Home";
+      else if (href === "/") link.textContent = labels.home || "Home";
       else if (href.startsWith("chi-siamo")) link.textContent = labels.chiSiamo || "Lo Studio";
       else if (href.startsWith("aree")) link.textContent = labels.aree || "Aree di attività";
       else if (href.startsWith("contatti")) link.textContent = labels.contatti || "Contatti";
@@ -123,32 +123,6 @@
 
     const copyright = qs(".footer-bottom > span:first-child");
     if (copyright) copyright.textContent = data.footer?.copyright || `© ${new Date().getFullYear()} ${studio.nome}`;
-  }
-
-  function syncSeo(data) {
-    if (!data?.studio || currentPage === "privacy" || currentPage === "cookie") return;
-    const studioName = data.studio.nome;
-    let title = `${studioName} – ${data.studio.sottoTitolo}`;
-    let description = data.home?.heroSottotitolo || data.studio.descrizione;
-
-    if (currentPage === "chi-siamo") {
-      title = `${data.chiSiamo?.heroTitolo || "Lo Studio"} – ${studioName}`;
-      description = data.chiSiamo?.heroSottotitolo || description;
-    } else if (currentPage === "aree") {
-      title = `${data.aree?.heroTitolo || "Aree di attività"} – ${studioName}`;
-      description = data.aree?.heroSottotitolo || description;
-    } else if (currentPage === "contatti") {
-      title = `${data.contatti?.heroTitolo || "Contatti"} – ${studioName}`;
-      description = data.contatti?.heroSottotitolo || description;
-    }
-
-    document.title = title;
-    const descriptionMeta = qs("meta[name='description']");
-    const ogTitle = qs("meta[property='og:title']");
-    const ogDescription = qs("meta[property='og:description']");
-    if (descriptionMeta) descriptionMeta.content = description;
-    if (ogTitle) ogTitle.content = title;
-    if (ogDescription) ogDescription.content = description;
   }
 
   function setEmphasizedTitle(element, title, emphasizedWord) {
@@ -423,7 +397,6 @@
   function syncPage(data) {
     window.siteContent = data;
     syncCommonContent(data);
-    syncSeo(data);
     if (currentPage === "index") syncHome(data);
     if (currentPage === "chi-siamo") syncStudio(data);
     if (currentPage === "aree") syncAreas(data);
